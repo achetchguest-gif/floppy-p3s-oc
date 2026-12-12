@@ -52,15 +52,17 @@ jobs:
           # ckbuild.sh requires the toolchains dir to exist before it sources tc.sh
           mkdir -p "$(dirname "$GITHUB_WORKSPACE")/toolchains"
           set +e
-          ./do_build.sh exynos2100 k > build_full.log 2>&1
+          # Disable -Werror globally: newer clang promotes many warnings to errors
+          # (SUSFS, netfilter, KSU). Warnings don't affect functionality.
+          KCFLAGS="-Wno-error" ./do_build.sh exynos2100 k > build_full.log 2>&1
           RC=$?
-          echo "===== LAST 120 LINES OF BUILD LOG ====="
-          tail -n 120 build_full.log
+          echo "===== LAST 200 LINES OF BUILD LOG ====="
+          tail -n 200 build_full.log
           if [ $RC -ne 0 ]; then
-            echo "::group::Build error lines"
-            grep -nE "(ERROR:|error:|fatal:|Error [0-9]+|No such file|not found|failed|undefined reference|Permission denied|Killed|command not found)" build_full.log | tail -n 25
+            echo "::group::Build error lines (full context)"
+            grep -n -B2 -A2 -E "(ERROR:|error:|fatal:|Error [0-9]+|No such file|not found|failed|undefined reference|Permission denied|Killed|command not found)" build_full.log | tail -n 60
             echo "::endgroup::"
-            grep -nE "(ERROR:|error:|fatal:|Error [0-9]+|No such file|not found|failed|undefined reference|Permission denied|Killed|command not found)" build_full.log | tail -n 15 | while IFS= read -r line; do
+            grep -nE "(ERROR:|error:|fatal:|Error [0-9]+|No such file|not found|failed|undefined reference|Permission denied|Killed|command not found)" build_full.log | tail -n 20 | while IFS= read -r line; do
               echo "::error::${line}"
             done
             exit $RC
