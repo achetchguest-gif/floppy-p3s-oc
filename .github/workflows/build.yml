@@ -19,21 +19,31 @@ jobs:
 
       - name: Restore all symlinks flattened by Windows checkout
         run: |
-          # Git for Windows stores symlinks as plain text files containing the
-          # target path. Recreate every one of them as a real symlink in CI.
+          # Git for Windows checkout materialized symlinks as plain text files
+          # containing the target path. Detect them by content: a single line
+          # starting with ../ whose resolved target exists, then recreate.
           count=0
-          git ls-files -s | awk '$1 == "120000" {print $4}' | while IFS= read -r f; do
+          git ls-files -z | while IFS= read -r -d '' f; do
             [ -L "$f" ] && continue
-            if [ -f "$f" ]; then
-              target=$(cat "$f")
-              rm -f "$f"
-              ln -s "$target" "$f"
-              count=$((count+1))
-            fi
+            [ -f "$f" ] || continue
+            sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
+            [ "$sz" -gt 300 ] && continue
+            target=$(head -n 1 "$f" | tr -d '\r')
+            case "$target" in
+              ../*)
+                resolved="$(dirname "$f")/$target"
+                if [ -e "$resolved" ] && [ "$(wc -l < "$f")" -le 1 ]; then
+                  rm -f "$f"
+                  ln -s "$target" "$f"
+                  count=$((count+1))
+                fi
+                ;;
+            esac
           done
-          echo "Checking symlink count:"
-          git ls-files -s | awk '$1 == "120000"' | wc -l
+          echo "Restored symlinks: (shown below)"
+          find . -type l | wc -l
           ls -l scripts/dtc/include-prefixes/dt-bindings
+          ls -l include/dt-bindings/camera/exynos_is_dt.h
 
       - name: Build exynos2100 + KernelSU Next
         env:
