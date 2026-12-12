@@ -21,6 +21,8 @@ jobs:
         env:
           KBUILD_COMPILER_STRING: clang
         run: |
+          # ckbuild.sh requires the toolchains dir to exist before it sources tc.sh
+          mkdir -p "$(dirname "$GITHUB_WORKSPACE")/toolchains"
           set +e
           ./do_build.sh exynos2100 k > build_full.log 2>&1
           RC=$?
