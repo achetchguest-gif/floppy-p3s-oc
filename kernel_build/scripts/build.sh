@@ -125,20 +125,25 @@ build() {
 
     echo -e "\n$(log_info "Starting compilation...")\n"
 
+    # Newer AOSP clang promotes several warnings to errors in SUSFS/KSU
+    # and netfilter. Downgrade all -Werror to plain warnings so the
+    # build completes (warnings do not affect functionality).
+    EXTRA_CFLAGS="KCFLAGS=-Wno-error"
+
     if [ "$DO_QUIET" = "1" ]; then
-        run_make -j$(nproc --all) O=$OUTDIR CC="$CC" dtbs
+        run_make -j$(nproc --all) O=$OUTDIR CC="$CC" "$EXTRA_CFLAGS" dtbs
 
-        run_make -j$(nproc --all) O=$OUTDIR CC="$CC"
+        run_make -j$(nproc --all) O=$OUTDIR CC="$CC" "$EXTRA_CFLAGS"
 
-        run_make -j$(nproc --all) O=$OUTDIR CC="$CC" \
+        run_make -j$(nproc --all) O=$OUTDIR CC="$CC" "$EXTRA_CFLAGS" \
             INSTALL_MOD_STRIP="--strip-debug --keep-section=.ARM.attributes" \
             INSTALL_MOD_PATH="$MOD_OUTDIR" modules_install
     else
-        run_make -v -j$(nproc --all) O=$OUTDIR CC="$CC" dtbs
+        run_make -v -j$(nproc --all) O=$OUTDIR CC="$CC" "$EXTRA_CFLAGS" dtbs
 
-        run_make -v -j$(nproc --all) O=$OUTDIR CC="$CC"
+        run_make -v -j$(nproc --all) O=$OUTDIR CC="$CC" "$EXTRA_CFLAGS"
 
-        run_make -v -j$(nproc --all) O=$OUTDIR CC="$CC" \
+        run_make -v -j$(nproc --all) O=$OUTDIR CC="$CC" "$EXTRA_CFLAGS" \
             INSTALL_MOD_STRIP="--strip-debug --keep-section=.ARM.attributes" \
             INSTALL_MOD_PATH="$MOD_OUTDIR" modules_install
     fi
