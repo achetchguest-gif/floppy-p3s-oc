@@ -51,25 +51,32 @@ download_file() {
     local dest_file="$3"
     local target="$dest_dir/$dest_file"
 
-    if ! command -v aria2c &>/dev/null; then
-        log_err "aria2c is required for downloading toolchains but was not found in PATH! Aborting..."
-        return 1
-    fi
-
     mkdir -p "$dest_dir"
-    rm -f "$target" "${target}.aria2"
+    rm -f "$target" "$target.part"
 
-    if ! aria2c -x 16 -s 16 -k 1M --allow-overwrite=true --auto-file-renaming=false \
-                --max-tries=5 --retry-wait=2 --connect-timeout=30 --timeout=60 \
-                -d "$dest_dir" -o "$dest_file" "$url"; then
-        log_err "Download failed from $url! Aborting..."
-        rm -f "$target" "${target}.aria2"
+    if command -v curl &>/dev/null; then
+        if ! curl -fL --retry 5 --retry-delay 2 --connect-timeout 30 \
+                  -o "$target.part" "$url"; then
+            log_err "Download failed from $url! Aborting..."
+            rm -f "$target.part"
+            return 1
+        fi
+        mv "$target.part" "$target"
+    elif command -v aria2c &>/dev/null; then
+        if ! aria2c -x 4 -s 4 -k 1M --allow-overwrite=true --auto-file-renaming=false \
+                    --max-tries=5 --retry-wait=2 --connect-timeout=30 --timeout=60 \
+                    -d "$dest_dir" -o "$dest_file" "$url"; then
+            log_err "Download failed from $url! Aborting..."
+            rm -f "$target" "${target}.aria2"
+            return 1
+        fi
+    else
+        log_err "Neither curl nor aria2c found in PATH! Aborting..."
         return 1
     fi
 
-    if [ ! -f "$target" ]; then
-        log_err "Downloaded file $target was not found after download! Aborting..."
-        rm -f "${target}.aria2"
+    if [ ! -f "$target" ] || [ ! -s "$target" ]; then
+        log_err "Downloaded file $target was not found or is empty! Aborting..."
         return 1
     fi
 

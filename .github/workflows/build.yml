@@ -21,7 +21,20 @@ jobs:
         env:
           KBUILD_COMPILER_STRING: clang
         run: |
-          ./do_build.sh exynos2100 k
+          set -o pipefail
+          ./do_build.sh exynos2100 k 2>&1 | tee build_full.log
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BuildLog
+          path: |
+            build_full.log
+            log.txt
+            out/.config
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
