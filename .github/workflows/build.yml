@@ -25,17 +25,17 @@ jobs:
           echo "$HOME/toolchains/proton-clang/bin" >> $GITHUB_PATH
           echo "$HOME/toolchains/aarch64-linux-android/bin" >> $GITHUB_PATH
 
-      - name: Build p3s + KSUNext
+      - name: Build exynos2100 + KSUNext
         env:
           KBUILD_COMPILER_STRING: ${{ runner.os }}-clang
         run: |
           export PATH="$HOME/toolchains/proton-clang/bin:$HOME/toolchains/aarch64-linux-android/bin:$PATH"
           export KBUILD_COMPILER_STRING="$($HOME/toolchains/proton-clang/bin/clang --version | head -1)"
-          ./do_build.sh p3s k
+          ./do_build.sh exynos2100 k
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: Floppy-p3s-OC-KSUNext
-          path: kernel_build/Floppy_v2.0.0-KSUNext-SUSFS-p3s-*.zip
+          path: kernel_build/Floppy_v2.0.0-KSUNext-SUSFS-exynos2100-*.zip
           retention-days: 7
