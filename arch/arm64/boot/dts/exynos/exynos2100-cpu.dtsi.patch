@@ -1,0 +1,12 @@
+--- a/arch/arm64/boot/dts/exynos/exynos2100-cpu.dtsi
++++ b/arch/arm64/boot/dts/exynos/exynos2100-cpu.dtsi
+@@ -275,7 +275,7 @@
+ 		cpufreq_domain0: domain@0 {
+ 			sibling-cpus = "0-3";
+ 			cal-id = <ACPM_DVFS_CPUCL0>;
+ 			dm-type = <DM_CPU_CL0>;
+-			max-freq = <2210000>;
++			max-freq = <2392000>;
+ 			min-freq = <400000>;
+ 			#cooling-cells = <2>;
+ 			ect-coeff-index = <2>;

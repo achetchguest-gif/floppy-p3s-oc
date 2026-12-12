@@ -12,23 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup toolchains
+      - name: Install build dependencies
         run: |
-          sudo apt update && sudo apt install -y build-essential bc bison flex libssl-dev libelf-dev python3 git ccache libncurses5-dev liblz4-tool lzop libxml2-utils
-          mkdir -p ~/toolchains && cd ~/toolchains
-          wget -q https://github.com/kdrag0n/proton-clang/releases/download/20240616/proton-clang-20240616.tar.gz
-          tar xf proton-clang-*.tar.gz && rm proton-clang-*.tar.gz
-          wget -q https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/master.tar.gz -O gcc.tar.gz
-          mkdir -p aarch64-linux-android && tar xf gcc.tar.gz -C aarch64-linux-android && rm gcc.tar.gz
-          echo "$HOME/toolchains/proton-clang/bin" >> $GITHUB_PATH
-          echo "$HOME/toolchains/aarch64-linux-android/bin" >> $GITHUB_PATH
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev python3 git ccache libncurses-dev lz4 lzop libxml2-utils curl wget aria2 zip cpio kmod binutils-aarch64-linux-gnu
 
-      - name: Build exynos2100 + KSUNext
+      - name: Build exynos2100 + KernelSU Next
         env:
-          KBUILD_COMPILER_STRING: ${{ runner.os }}-clang
+          KBUILD_COMPILER_STRING: clang
         run: |
-          export PATH="$HOME/toolchains/proton-clang/bin:$HOME/toolchains/aarch64-linux-android/bin:$PATH"
-          export KBUILD_COMPILER_STRING="$($HOME/toolchains/proton-clang/bin/clang --version | head -1)"
           ./do_build.sh exynos2100 k
 
       - name: Upload ZIP artifact

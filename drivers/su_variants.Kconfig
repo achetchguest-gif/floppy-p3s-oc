@@ -1,0 +1,47 @@
+choice
+	prompt "Select SU variant"
+	optional
+	help
+	  Select which Kernel SU variant to build.
+
+config KSU_BAKA
+	bool "BakaSU"
+	select OVERLAY_FS
+	help
+	  Enable BakaSU.
+	  This is a KernelSU fork with additional features.
+
+config KSU_NEXT
+	bool "KernelSU-Next"
+	select OVERLAY_FS
+	help
+	  Enable KernelSU-Next.
+	  This is a KernelSU fork.
+
+config KSU_FINASU
+	bool "FinaSU"
+	select OVERLAY_FS
+	help
+	  Enable FinaSU.
+	  LyraVoid's KernelSU fork with SUSFS inline hook support.
+
+endchoice
+
+if KSU_BAKA
+source "drivers/bakasu/kernel/Kconfig"
+endif
+
+if KSU_NEXT
+source "drivers/ksunext/kernel/Kconfig"
+endif
+
+if KSU_FINASU
+source "drivers/finasu/kernel/Kconfig"
+endif
+
+config KSU_SUSFS
+	bool "KernelSU addon - SUSFS"
+	depends on KSU && THREAD_INFO_IN_TASK && 64BIT
+	default n
+	help
+	  Patch and enable SUSFS to the kernel with KernelSU.

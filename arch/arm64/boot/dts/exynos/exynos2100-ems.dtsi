@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Exynos2100 SoC EMS device tree source
+ *
+ * Copyright (C) 2026 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ */
+
+#include <dt-bindings/soc/samsung/ems.h>
+
+#include "emstune/exynos2100/sets.dtsi"
+
+/ {
+	ems {
+		compatible = "samsung,ems";
+		status = "okay";
+
+		cpu-selection-domain {
+			ananke {
+				cpus = "0-3";
+			};
+			hercules {
+				cpus = "4-6";
+			};
+			hera {
+				cpus = "7";
+			};
+		};
+
+		ego {
+			thread-run-on = "0-6";
+
+			domain@0 {
+				cpus = "0-3";
+				ratio = <1000>;
+			};
+			domain@1 {
+				cpus = "4-6";
+				ratio = <1000>;
+				somac_wall = <2808000>;
+			};
+			domain@2 {
+				cpus = "7";
+				ratio = <1000>;
+				somac_wall = <2808000>;
+			};
+		};
+
+		stt {
+			domain@0 {
+				cpus = "0-3";
+			};
+			domain@1 {
+				cpus = "4-6";
+			};
+			domain@2 {
+				cpus = "7";
+			};
+		};
+
+		ecs {
+			domain0 {
+				cpus = "0-3";
+
+				stage0 {
+					cpus = "0-1";
+				};
+				stage1 {
+					cpus = "0-3";
+				};
+			};
+
+			domain1 {
+				cpus = "4-7";
+
+				stage0 {
+					cpus = "4-5";
+				};
+				stage1 {
+					cpus = "4-6";
+				};
+				stage2 {
+					cpus = "4-7";
+				};
+			};
+		};
+
+		emstune {
+			boost-level = <2>;
+			boot-set = <&boot_set>;
+
+			mode0 {
+				desc = "normal";
+
+				level0 {
+					base = <&set0>;
+					set = <&set0>;
+				};
+				level1 {
+					base = <&set0>;
+					set = <&set0_1>;
+				};
+				level2 {
+					base = <&set0>;
+					set = <&set0_2>;
+				};
+			};
+
+			mode1 {
+				desc = "power-scenario";
+
+				level0 {
+					base = <&set1>;
+					set = <&set1>;
+				};
+				level1 {
+					base = <&set1>;
+					set = <&set1_1>;
+				};
+				level2 {
+					base = <&set1>;
+					set = <&set1_2>;
+				};
+			};
+
+			mode2 {
+				desc = "performance";
+
+				level0 {
+					base = <&set2>;
+					set = <&set2>;
+				};
+				level1 {
+					base = <&set2>;
+					set = <&set2_1>;
+				};
+				level2 {
+					base = <&set2>;
+					set = <&set2_2>;
+				};
+			};
+
+			mode3 {
+				desc = "game";
+
+				level0 {
+					base = <&set3>;
+					set = <&set3>;
+				};
+				level1 {
+					base = <&set3>;
+					set = <&set3_1>;
+				};
+				level2 {
+					base = <&set3>;
+					set = <&set3_2>;
+				};
+			};
+
+			mode4 {
+				desc = "balance";
+
+				level0 {
+					base = <&set4>;
+					set = <&set4>;
+				};
+				level1 {
+					base = <&set4>;
+					set = <&set4_1>;
+				};
+				level2 {
+					base = <&set4>;
+					set = <&set4_2>;
+				};
+			};
+
+			mode5 {
+				desc = "camera";
+
+				level0 {
+					base = <&set5>;
+					set = <&set5>;
+				};
+				level1 {
+					base = <&set5>;
+					set = <&set5_1>;
+				};
+				level2 {
+					base = <&set5>;
+					set = <&set5_2>;
+				};
+			};
+		};
+
+		sysbusy {
+			somac-ready-run = <1>;
+			somac-ready-cpus = "0-3";
+		};
+
+		gsc {
+			enabled = <1>;
+			up_threshold = <185>;
+			down_threshold = <155>;
+			min_interval_us = <48000>;
+			min_retain_us = <120000>;
+			min_admit_ns = <0>;
+		};
+	};
+};

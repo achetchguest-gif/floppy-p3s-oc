@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-2.0
+
+menuconfig SENSORS_LEGO
+	bool "Sensor devices"
+	depends on SENSORS_SSP_R9S
+	default y
+	help
+	  Say Y here, and a list of sensors drivers will be displayed.
+	  Everything that didn't fit into the other categories is here. This option
+	  doesn't affect the kernel.
+	  If unsure, say Y.
+
+source "drivers/misc/samsung/tui/Kconfig"
+
+source "drivers/misc/samsung/bts/Kconfig"
+
+source "drivers/misc/samsung/tzdev/Kconfig"
+
+source "drivers/misc/samsung/tzic/Kconfig"
+
+source "drivers/misc/samsung/icdrv/Kconfig"
+
+source "drivers/misc/samsung/five_tee_driver/Kconfig"
+
+source "drivers/misc/samsung/drb/Kconfig"
+
+source "drivers/misc/samsung/muic/Kconfig"
+
+source "drivers/misc/samsung/balancer/Kconfig"
+
+source "drivers/misc/samsung/vibrator/Kconfig"
+
+source "drivers/misc/samsung/sensors_lego/Kconfig"
+
+source "drivers/misc/samsung/sti/abc/Kconfig"
+
+source "drivers/misc/samsung/optics/Kconfig"
+
+source "drivers/misc/samsung/vision/Kconfig"
+
+source "drivers/misc/samsung/mcps/Kconfig"
