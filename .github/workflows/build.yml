@@ -17,6 +17,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev python3 git ccache libncurses-dev lz4 lzop libxml2-utils curl wget aria2 zip cpio kmod binutils-aarch64-linux-gnu
 
+      - name: Restore DTC include-prefix symlinks
+        run: |
+          # Windows checkout turns these symlinks into plain text files with the
+          # target path inside. Recreate real symlinks so dtc can resolve them.
+          cd scripts/dtc/include-prefixes
+          for f in arc arm arm64 c6x dt-bindings h8300 microblaze mips nios2 openrisc powerpc sh xtensa; do
+            [ -L "$f" ] && continue
+            if [ -f "$f" ]; then
+              target=$(cat "$f")
+              rm -f "$f"
+              ln -s "$target" "$f"
+            fi
+          done
+          ls -l | head -20
+
       - name: Build exynos2100 + KernelSU Next
         env:
           KBUILD_COMPILER_STRING: clang
