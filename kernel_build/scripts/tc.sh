@@ -1,6 +1,8 @@
 # Toolchains
-AOSP_LIST="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/mirror-goog-main-llvm-toolchain-source"
-AOSP_ARCHIVE="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/mirror-goog-main-llvm-toolchain-source"
+AOSP_BASE="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86"
+AOSP_BRANCH="mirror-goog-main-llvm-toolchain-source"
+AOSP_LIST="${AOSP_BASE}/+/${AOSP_BRANCH}"
+AOSP_ARCHIVE="${AOSP_BASE}/+archive"
 AOSP_R510928_URL="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/513791fb7edceb387ab12b9d29a9ccbe01cae193/clang-r510928.tar.gz"
 PC_REPO="https://github.com/kdrag0n/proton-clang"
 LZ_REPO="https://gitlab.com/Jprimero15/lolz_clang.git"
@@ -113,9 +115,17 @@ get_toolchain() {
                     exit 1
                 fi
 
-                log_info "Latest AOSP Clang is $CURRENT_CLANG, downloading…"
+                # Gitiles archives require the commit SHA, not the branch name.
+                AOSP_COMMIT=$(curl -s "${AOSP_BASE}/+/refs/heads/${AOSP_BRANCH}?format=JSON" \
+                    | grep -oP '"commit": "\K[a-f0-9]+' | head -n1)
+                if [ -z "$AOSP_COMMIT" ]; then
+                    log_err "couldn't resolve AOSP Clang commit SHA"
+                    exit 1
+                fi
+
+                log_info "Latest AOSP Clang is $CURRENT_CLANG (commit $AOSP_COMMIT), downloading…"
                 local archive_name="${CURRENT_CLANG}.tar.gz"
-                if ! download_file "${AOSP_ARCHIVE}/${archive_name}" "$TC_DIR" "$archive_name"; then
+                if ! download_file "${AOSP_ARCHIVE}/${AOSP_COMMIT}/${archive_name}" "$TC_DIR" "$archive_name"; then
                     log_err "Download failed! Aborting..."
                     exit 1
                 fi
