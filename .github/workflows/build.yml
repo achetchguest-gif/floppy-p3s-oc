@@ -21,8 +21,20 @@ jobs:
         env:
           KBUILD_COMPILER_STRING: clang
         run: |
-          set -o pipefail
-          ./do_build.sh exynos2100 k 2>&1 | tee build_full.log
+          set +e
+          ./do_build.sh exynos2100 k > build_full.log 2>&1
+          RC=$?
+          echo "===== LAST 120 LINES OF BUILD LOG ====="
+          tail -n 120 build_full.log
+          if [ $RC -ne 0 ]; then
+            echo "::group::Build error lines"
+            grep -nE "(ERROR:|error:|fatal:|Error [0-9]+|No such file|not found|failed|undefined reference|Permission denied|Killed|command not found)" build_full.log | tail -n 25
+            echo "::endgroup::"
+            grep -nE "(ERROR:|error:|fatal:|Error [0-9]+|No such file|not found|failed|undefined reference|Permission denied|Killed|command not found)" build_full.log | tail -n 15 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit $RC
+          fi
 
       - name: Upload build log on failure
         if: failure()
