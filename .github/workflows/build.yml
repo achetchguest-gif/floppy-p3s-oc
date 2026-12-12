@@ -48,13 +48,14 @@ jobs:
       - name: Build exynos2100 + KernelSU Next
         env:
           KBUILD_COMPILER_STRING: clang
+          KCFLAGS: "-Wno-error"
         run: |
           # ckbuild.sh requires the toolchains dir to exist before it sources tc.sh
           mkdir -p "$(dirname "$GITHUB_WORKSPACE")/toolchains"
           set +e
           # Disable -Werror globally: newer clang promotes many warnings to errors
           # (SUSFS, netfilter, KSU). Warnings don't affect functionality.
-          KCFLAGS="-Wno-error" ./do_build.sh exynos2100 k > build_full.log 2>&1
+          ./do_build.sh exynos2100 k > build_full.log 2>&1
           RC=$?
           echo "===== LAST 200 LINES OF BUILD LOG ====="
           tail -n 200 build_full.log
