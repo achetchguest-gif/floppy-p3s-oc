@@ -17,20 +17,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev python3 git ccache libncurses-dev lz4 lzop libxml2-utils curl wget aria2 zip cpio kmod binutils-aarch64-linux-gnu
 
-      - name: Restore DTC include-prefix symlinks
+      - name: Restore all symlinks flattened by Windows checkout
         run: |
-          # Windows checkout turns these symlinks into plain text files with the
-          # target path inside. Recreate real symlinks so dtc can resolve them.
-          cd scripts/dtc/include-prefixes
-          for f in arc arm arm64 c6x dt-bindings h8300 microblaze mips nios2 openrisc powerpc sh xtensa; do
+          # Git for Windows stores symlinks as plain text files containing the
+          # target path. Recreate every one of them as a real symlink in CI.
+          count=0
+          git ls-files -s | awk '$1 == "120000" {print $4}' | while IFS= read -r f; do
             [ -L "$f" ] && continue
             if [ -f "$f" ]; then
               target=$(cat "$f")
               rm -f "$f"
               ln -s "$target" "$f"
+              count=$((count+1))
             fi
           done
-          ls -l | head -20
+          echo "Checking symlink count:"
+          git ls-files -s | awk '$1 == "120000"' | wc -l
+          ls -l scripts/dtc/include-prefixes/dt-bindings
 
       - name: Build exynos2100 + KernelSU Next
         env:
